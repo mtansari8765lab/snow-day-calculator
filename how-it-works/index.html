@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How the Snow Day Calculator Works | SnowSignal</title>
+<meta name="description" content="Learn how the Snow Day Calculator turns National Weather Service snow, ice, wind, temperature, and alert data into a transparent school closure estimate.">
+<link rel="canonical" href="https://mtansari8765lab.github.io/snow-day-calculator/how-it-works/">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../assets/style.css">
+<meta property="og:title" content="How the Snow Day Calculator Works"><meta property="og:description" content="Transparent methodology for overnight snow, ice, alerts, timing, and regional sensitivity."><meta property="og:url" content="https://mtansari8765lab.github.io/snow-day-calculator/how-it-works/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Snow Day Calculator","item":"https://mtansari8765lab.github.io/snow-day-calculator/"},{"@type":"ListItem","position":2,"name":"How it works","item":"https://mtansari8765lab.github.io/snow-day-calculator/how-it-works/"}]}</script>
+</head><body>
+<header class="hero"><div class="snow" aria-hidden="true"></div><div class="wrap"><div class="topbar"><a class="brand" href="../"><span class="brand-mark" aria-hidden="true">❄</span><span>SnowSignal</span></a><nav class="nav"><a href="../">Calculator</a><a href="../accuracy/">Accuracy</a><a href="../snow-day-predictor/">Predictor guide</a><a href="../winter-storm-guide/">Winter storms</a></nav></div><div class="page-hero"><p class="breadcrumb"><a href="../">Home</a> / How it works</p><h1>How the Snow Day Calculator Works</h1><p class="lede">The calculator converts an official forecast into a school-closure risk estimate, then shows the reasons behind the number.</p></div></div></header>
+<main><section><div class="wrap prose">
+<h2>Data source</h2>
+<p>SnowSignal uses the National Weather Service API at api.weather.gov. After resolving a ZIP code or US city to coordinates, the calculator requests the NWS point forecast, the gridded forecast, the hourly forecast, and active alerts for that point. The result displays the NWS forecast office and the data update time when available.</p>
+<p>Coverage is limited to locations served by the National Weather Service. If a location cannot be resolved or the NWS grid is unavailable, the calculator shows an honest error instead of inventing a number.</p>
+<h2>The school window</h2>
+<p>Closure decisions usually depend on conditions before and during bus routes. The model focuses on the period from 6 p.m. the night before through 9 a.m. on the selected school date, in the location’s time zone. Snow near 3 a.m.–9 a.m. receives extra weight because crews have less time to clear roads before buses run.</p>
+<h2>Score factors</h2>
+<table><thead><tr><th>Factor</th><th>How it affects the estimate</th></tr></thead><tbody>
+<tr><td>Overnight snowfall</td><td>Compared with a regional reference point. Low-snow regions rise faster; snowbelt regions need larger totals.</td></tr>
+<tr><td>Ice accumulation</td><td>Weighted heavily because freezing rain and glaze ice can make bus routes unsafe even with little snow.</td></tr>
+<tr><td>NWS alerts</td><td>Winter Storm Warnings, Ice Storm Warnings, Blizzard Warnings, advisories, and wind-chill alerts add points according to severity.</td></tr>
+<tr><td>Morning temperature</td><td>Cold temperatures help snow and ice stick; warmer mornings can limit accumulation when no ice is present.</td></tr>
+<tr><td>Wind</td><td>Strong wind can drift snow, reduce visibility, and push snow back onto cleared roads.</td></tr>
+<tr><td>School level</td><td>Elementary and district-wide choices are slightly more cautious; colleges usually close less readily than K–12 districts.</td></tr>
+</tbody></table>
+<h2>What the score is not</h2>
+<p>The score is not an official National Weather Service school-closure prediction. The NWS forecasts weather and issues alerts; it does not decide whether a district closes. SnowSignal also does not claim a measured accuracy rate because it has not yet validated predictions against a large set of district decisions.</p>
+<h2>Why districts may disagree with the estimate</h2>
+<p>Districts consider plowed and unplowed roads, bus driver availability, staff travel, building heat, childcare, after-school activities, and whether a delay can solve the problem. A calculator can read the forecast, but it cannot see every local road or staffing constraint. That is why the final district announcement always wins.</p>
+<p><a href="../">Run the Snow Day Calculator</a> or read the <a href="../accuracy/">accuracy guide</a>.</p>
+</div></section></main>
+<footer><div class="wrap footer-grid"><div><strong>SnowSignal</strong><br><span>Transparent snow day estimates from official forecast data.</span></div><nav class="footer-links"><a href="../about/">About</a><a href="../contact/">Contact</a><a href="../privacy/">Privacy</a><a href="../terms/">Terms</a><a href="../disclaimer/">Disclaimer</a></nav></div></footer>
+</body></html>

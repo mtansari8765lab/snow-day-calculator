@@ -1,0 +1,10 @@
+# SnowSignal Snow Day Calculator
+
+SnowSignal estimates US school closure chances from official National Weather Service forecast data. It is an estimate only, not an official school announcement.
+
+## Main pages
+- [Snow Day Calculator](https://mtansari8765lab.github.io/snow-day-calculator/)
+- [How it works](https://mtansari8765lab.github.io/snow-day-calculator/how-it-works/)
+- [Accuracy](https://mtansari8765lab.github.io/snow-day-calculator/accuracy/)
+- [Snow day predictor](https://mtansari8765lab.github.io/snow-day-calculator/snow-day-predictor/)
+- [Winter storm guide](https://mtansari8765lab.github.io/snow-day-calculator/winter-storm-guide/)

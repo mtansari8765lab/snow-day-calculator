@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Snow Day Calculator — School Closure Chance by ZIP | SnowSignal</title>
+<meta name="description" content="Use the Snow Day Calculator to estimate school closing chances from official National Weather Service snow, ice, wind, temperature, and winter alert data.">
+<link rel="canonical" href="https://mtansari8765lab.github.io/snow-day-calculator/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Snow Day Calculator — School Closure Chance by ZIP">
+<meta property="og:description" content="A transparent snow day predictor using official NWS forecast data, overnight timing, ice, wind, and local sensitivity.">
+<meta property="og:url" content="https://mtansari8765lab.github.io/snow-day-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"Snow Day Calculator","applicationCategory":"WeatherApplication","operatingSystem":"Web","url":"https://mtansari8765lab.github.io/snow-day-calculator/","description":"Estimate school closure chances from official National Weather Service forecast data.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is the snow day calculator accurate?","acceptedAnswer":{"@type":"Answer","text":"It is a transparent estimate based on the official forecast and closure-risk factors. It cannot know a district's final decision, road treatment, staffing, or bus conditions, so it should be read as a likelihood guide rather than a guarantee."}},{"@type":"Question","name":"What data does the snow day predictor use?","acceptedAnswer":{"@type":"Answer","text":"It uses National Weather Service grid forecast data for snowfall, ice, temperature, wind, precipitation chance, and active winter alerts for the selected US location and school date."}}]}
+</script>
+</head>
+<body>
+<a class="skip" href="#calculator">Skip to calculator</a>
+<header class="hero">
+  <div class="snow" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="topbar">
+      <a class="brand" href="./" aria-label="SnowSignal home"><span class="brand-mark" aria-hidden="true">❄</span><span>SnowSignal</span></a>
+      <nav class="nav" aria-label="Main navigation">
+        <a href="./">Calculator</a><a href="how-it-works/">How it works</a><a href="accuracy/">Accuracy</a><a href="snow-day-predictor/">Predictor guide</a><a href="winter-storm-guide/">Winter storms</a><a href="about/">About</a>
+      </nav>
+    </div>
+    <div class="hero-grid">
+      <div>
+        <span class="eyebrow">Official NWS forecast data · US school closures</span>
+        <h1>Snow Day Calculator</h1>
+        <p class="lede">Estimate the chance of a snow day from the weather that actually matters for buses: overnight snow, ice, morning temperature, wind, and active National Weather Service winter alerts.</p>
+        <div class="hero-points" aria-label="Calculator strengths">
+          <div class="point"><strong>Overnight window</strong><span>Snow from 6 p.m. to 9 a.m. counts most.</span></div>
+          <div class="point"><strong>Transparent score</strong><span>Every factor that raised or lowered the estimate is shown.</span></div>
+          <div class="point"><strong>Honest limits</strong><span>Districts decide. This tool estimates weather risk only.</span></div>
+        </div>
+      </div>
+      <section class="card" id="calculator" aria-labelledby="calc-title">
+        <h2 id="calc-title">Check school closing chances</h2>
+        <p>Enter a ZIP code or City, ST. The calculator reads the official NWS forecast for that point and explains the estimate in plain language.</p>
+        <form id="snow-form">
+          <div>
+            <label for="location">ZIP code or City, ST</label>
+            <input id="location" name="location" autocomplete="postal-code" placeholder="e.g. 14203 or Buffalo, NY" required>
+          </div>
+          <div>
+            <label for="school-date">School date</label>
+            <select id="school-date" name="school-date"></select>
+          </div>
+          <div>
+            <label for="school-level">School level</label>
+            <select id="school-level" name="school-level">
+              <option value="district">District-wide / public school</option>
+              <option value="elementary">Elementary school</option>
+              <option value="middle">Middle school</option>
+              <option value="high">High school</option>
+              <option value="college">College or university</option>
+            </select>
+          </div>
+          <button id="calculate" type="submit">Calculate snow day chance</button>
+          <p class="small" id="status" role="status" aria-live="polite">Coverage: United States locations served by the National Weather Service. No account or sign-up needed.</p>
+        </form>
+        <div class="result" id="result" hidden>
+          <h3 id="result-title">Estimated chance</h3>
+          <p class="small" id="result-meta"></p>
+          <div class="score-row"><div class="score" id="score">—</div><span class="badge" id="badge">Estimate</span></div>
+          <div class="meter" aria-hidden="true"><span id="meter-fill"></span></div>
+          <div class="grid">
+            <div class="metric"><b id="snow-metric">—</b><span>Overnight snow</span></div>
+            <div class="metric"><b id="ice-metric">—</b><span>Ice accumulation</span></div>
+            <div class="metric"><b id="temp-metric">—</b><span>Morning low</span></div>
+            <div class="metric"><b id="wind-metric">—</b><span>Peak wind</span></div>
+            <div class="metric"><b id="pop-metric">—</b><span>Precipitation chance</span></div>
+            <div class="metric"><b id="threshold-metric">—</b><span>Regional reference</span></div>
+          </div>
+          <p class="small" id="threshold-note"></p>
+          <h4>Why this estimate?</h4>
+          <ul class="factors" id="factors"></ul>
+          <div id="alerts"></div>
+          <p class="small" id="official-links"></p>
+          <p class="disclaimer"><strong>Disclaimer:</strong> This is an estimate, not an official school announcement. Actual closures depend on local district decisions, road treatment, buses, staffing, and conditions that can change quickly. Check your school district and local authorities for the final decision.</p>
+        </div>
+      </section>
+    </div>
+  </div>
+</header>
+<main>
+  <section>
+    <div class="wrap">
+      <div class="section-head">
+        <h2>A snow day predictor that shows its work</h2>
+        <p>Searchers use “snow day calculator,” “snow day predictor,” and “school closing predictions” for the same job: turning tonight’s forecast into a practical closure estimate. SnowSignal keeps the number tied to official forecast fields instead of presenting a mystery percentage.</p>
+      </div>
+      <div class="cards">
+        <article class="mini"><h3>Snow timing matters</h3><p>Snow that falls after midnight is harder to clear before buses roll. The model weights the 6 p.m.–9 a.m. school window and gives extra weight to snow near the morning commute.</p></article>
+        <article class="mini"><h3>Ice can beat snow</h3><p>A small amount of freezing rain can close schools faster than several inches of dry snow. Forecast ice and Ice Storm Warnings therefore carry heavy weight.</p></article>
+        <article class="mini"><h3>Place changes the answer</h3><p>Two inches can be routine in a snowbelt city and disruptive in a low-snow region. The estimate compares forecast snow with a regional reference point and explains that choice.</p></article>
+      </div>
+    </div>
+  </section>
+  <section>
+    <div class="wrap prose">
+      <h2>How accurate is the snow day calculator?</h2>
+      <p>No calculator can be perfectly accurate because the final decision belongs to a school district, not a weather model. Forecast snow totals can shift by inches near a rain–snow line, and districts weigh road treatment, bus routes, staffing, building conditions, and the timing of the storm. SnowSignal therefore avoids invented accuracy claims. It shows the official forecast inputs, the score factors, and the data timestamp so you can judge the estimate instead of trusting a black box.</p>
+      <p>For a deeper explanation, read the <a href="accuracy/">snow day calculator accuracy guide</a> and the <a href="how-it-works/">methodology page</a>.</p>
+      <h2>What the percentage means</h2>
+      <p>The percentage is a closure-risk estimate, not a guarantee and not an official National Weather Service school-closure prediction. A low estimate means the forecast weather looks manageable for most districts. A high estimate means several closure drivers are lining up: meaningful overnight snow or ice, cold morning temperatures, wind, or an active winter alert. Even then, a district may choose a delay, remote day, early dismissal, or normal opening.</p>
+      <h2>Best time to check</h2>
+      <p>Check the evening before for planning, then again early in the morning. Evening checks help with childcare and work planning; morning checks reflect updated radar, road reports, and district announcements. If the estimate is borderline, the official district message matters more than any calculator.</p>
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="wrap footer-grid">
+    <div><strong>SnowSignal</strong><br><span>Snow Day Calculator for US school closure estimates.</span></div>
+    <nav class="footer-links" aria-label="Footer navigation"><a href="about/">About</a><a href="contact/">Contact</a><a href="privacy/">Privacy</a><a href="terms/">Terms</a><a href="disclaimer/">Disclaimer</a></nav>
+  </div>
+</footer>
+<script src="assets/calculator.js" defer></script>
+</body>
+</html>

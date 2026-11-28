@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://mtansari8765lab.github.io/snow-day-calculator/sitemap.xml
