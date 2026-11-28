@@ -1,0 +1,41 @@
+# SnowSignal — full page index
+
+## About SnowSignal Snow Day Calculator
+https://mtansari8765lab.github.io/snow-day-calculator/about/
+About SnowSignal, a transparent Snow Day Calculator using official National Weather Service forecast data for US school closure estimates.
+
+## Is the Snow Day Calculator Accurate? | SnowSignal
+https://mtansari8765lab.github.io/snow-day-calculator/accuracy/
+An honest guide to snow day calculator accuracy: what forecast-based closure estimates can predict, what they cannot, and how to use them well.
+
+## Contact SnowSignal
+https://mtansari8765lab.github.io/snow-day-calculator/contact/
+Contact SnowSignal about the Snow Day Calculator, data sources, corrections, or site feedback.
+
+## Disclaimer | SnowSignal Snow Day Calculator
+https://mtansari8765lab.github.io/snow-day-calculator/disclaimer/
+Disclaimer for SnowSignal snow day estimates: not an official school announcement or National Weather Service closure prediction.
+
+## How the Snow Day Calculator Works | SnowSignal
+https://mtansari8765lab.github.io/snow-day-calculator/how-it-works/
+Learn how the Snow Day Calculator turns National Weather Service snow, ice, wind, temperature, and alert data into a transparent school closure estimate.
+
+## Snow Day Calculator — School Closure Chance by ZIP | SnowSignal
+https://mtansari8765lab.github.io/snow-day-calculator/
+Use the Snow Day Calculator to estimate school closing chances from official National Weather Service snow, ice, wind, temperature, and winter alert data.
+
+## Privacy Policy | SnowSignal
+https://mtansari8765lab.github.io/snow-day-calculator/privacy/
+Privacy policy for the SnowSignal Snow Day Calculator: what location input is used for, third-party weather APIs, cookies, and contact information.
+
+## Snow Day Predictor and School Closing Predictions | SnowSignal
+https://mtansari8765lab.github.io/snow-day-calculator/snow-day-predictor/
+Use a snow day predictor to understand school closing predictions: overnight snow, ice, NWS alerts, delays, remote days, and district decisions.
+
+## Terms of Use | SnowSignal
+https://mtansari8765lab.github.io/snow-day-calculator/terms/
+Terms of use for the SnowSignal Snow Day Calculator and its school closure estimates.
+
+## Winter Storm Guide: NWS Alerts, Snow, Ice, and School Closures | SnowSignal
+https://mtansari8765lab.github.io/snow-day-calculator/winter-storm-guide/
+Understand National Weather Service winter storm alerts, snowfall timing, ice, wind chill, and how winter weather affects school closure decisions.
