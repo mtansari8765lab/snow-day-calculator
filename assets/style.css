@@ -69,7 +69,7 @@ section{padding:54px 0}
 .prose{max-width:820px}.prose h2{font-size:2rem;margin:34px 0 10px;letter-spacing:-.025em}.prose h3{margin:24px 0 8px}.prose p,.prose li{color:#d7e6f7}.prose table{width:100%;border-collapse:collapse;margin:16px 0;background:rgba(255,255,255,.06);border-radius:14px;overflow:hidden}.prose th,.prose td{border:1px solid var(--line);padding:10px;text-align:left;vertical-align:top}.prose th{color:#fff;background:rgba(255,255,255,.08)}
 .breadcrumb{color:var(--muted);font-size:.94rem;margin:18px 0}.breadcrumb a{color:#bae6fd}
 .page-hero{padding:34px 0 10px}.page-hero h1{font-size:clamp(2.1rem,5vw,3.6rem)}
-footer{border-top:1px solid var(--line);padding:28px 0 42px;color:var(--muted);background:rgba(4,16,31,.55)}
+footer{border-top:1px solid var(--line);padding:28px 0 120px;color:var(--muted);background:rgba(4,16,31,.55)}
 .footer-grid{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 .footer-links{display:flex;gap:14px;flex-wrap:wrap}
 .disclaimer{border:1px solid rgba(186,230,253,.25);background:rgba(14,116,144,.18);border-radius:16px;padding:16px;color:#dbeafe}

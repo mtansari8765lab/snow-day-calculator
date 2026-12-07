@@ -156,10 +156,15 @@
     const q = query.trim();
     if(/^\d{5}(-\d{4})?$/.test(q)){
       const zip = q.slice(0,5);
-      const data = await fetchJson(`https://api.zippopotam.us/us/${zip}`);
-      const place = data.places && data.places[0];
-      if(!place) throw new Error("That ZIP code could not be resolved.");
-      return {lat:Number(place.latitude),lon:Number(place.longitude),name:place["place name"],state:place["state abbreviation"],country:"United States",label:`${place["place name"]}, ${place["state abbreviation"]} ${zip}`};
+      try{
+        const data = await fetchJson(`https://api.zippopotam.us/us/${zip}`);
+        const place = data.places && data.places[0];
+        if(place) return {lat:Number(place.latitude),lon:Number(place.longitude),name:place["place name"],state:place["state abbreviation"],country:"United States",label:`${place["place name"]}, ${place["state abbreviation"]} ${zip}`};
+      }catch(e){ /* fall through to the Open-Meteo fallback below */ }
+      const fb = await fetchJson(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(zip)}&count=5&language=en&format=json&countryCode=US`).catch(()=>null);
+      const fr = fb && (fb.results || []).find(r => r.country_code === "US");
+      if(fr) return {lat:fr.latitude,lon:fr.longitude,name:fr.name,state:fr.admin1_code || "",country:fr.country,label:`${fr.name}${fr.admin1_code ? ", "+fr.admin1_code : ""} ${zip}`};
+      throw new Error("That ZIP code could not be resolved.");
     }
     const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=5&language=en&format=json&countryCode=US`;
     const data = await fetchJson(url);
@@ -254,7 +259,11 @@
         status.textContent = "Estimate ready. This is not an official school announcement.";
         result.hidden = false;
       }catch(err){
-        status.innerHTML = `<span class="alert error" style="display:block">We could not calculate a reliable estimate: ${err.message} Check the location and try again, or use the official National Weather Service forecast at <a href="https://www.weather.gov/">weather.gov</a>.</span>`;
+        const msg = String(err.message || "");
+        const friendly = /could not be resolved|Request failed/i.test(msg)
+          ? "That location could not be resolved. Check the ZIP code or City, ST and try again."
+          : msg;
+        status.innerHTML = `<span class="alert error" style="display:block">We could not calculate a reliable estimate: ${friendly} If the problem continues, use the official National Weather Service forecast at <a href="https://www.weather.gov/">weather.gov</a>.</span>`;
       }finally{ button.disabled = false; }
     });
   }
