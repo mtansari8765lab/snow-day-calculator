@@ -148,7 +148,7 @@
     return {start:midnight.getTime()-6*3600000, morningStart:midnight.getTime()+3*3600000, end:midnight.getTime()+8*3600000, midnight:midnight.getTime()};
   }
   async function fetchJson(url){
-    const res = await fetch(url,{headers:{"Accept":"application/geo+json, application/json"}});
+    const res = await fetch(url);
     if(!res.ok) throw new Error(`Request failed (${res.status}) for ${new URL(url).hostname}`);
     return res.json();
   }
