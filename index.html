@@ -132,15 +132,15 @@
     <div class="wrap">
       <div class="section-head">
         <h2>The overnight window: 6 p.m. to 8 a.m.</h2>
-        <p>Closures are decided on what falls while crews have the least time to clear it. The city outlook below builds each estimate from the window between <strong>6 p.m. the evening before and 8 a.m. the school morning</strong>, rather than from a whole calendar day's snowfall. Snow that arrives after midnight matters most, because there are fewer hours to plow, salt, and check bus routes before the morning run. Each city card shows the next school morning's window hour by hour, using live National Weather Service grid data.</p>
-        <p class="small" id="ss-city-status" role="status" aria-live="polite">Loading live National Weather Service grid data for Buffalo, Boston, Chicago, Denver, Atlanta, and Dallas…</p>
+        <p>Closures are decided on what falls while crews have the least time to clear it. The city outlook below builds each estimate from the window between <strong>6 p.m. the evening before and 8 a.m. the school morning</strong>, rather than from a whole calendar day's snowfall. Snow that arrives after midnight matters most, because there are fewer hours to plow, salt, and check bus routes before the morning run. Each city card shows the next school morning's window hour by hour, using live National Weather Service grid data. If the National Weather Service feed cannot be reached from your network, the city outlook falls back to Open-Meteo forecast data instead and labels the source on each card.</p>
+        <p class="small" id="ss-city-status" role="status" aria-live="polite">Loading live forecast data for Buffalo, Boston, Chicago, Denver, Atlanta, and Dallas…</p>
       </div>
       <div class="ss-city-grid" id="ss-city-cards">
-        <article class="mini ss-city"><h3>Loading city outlook…</h3><p>Fetching the live National Weather Service forecast. If data cannot be loaded, this section will say so — missing data is never shown as zero snow.</p></article>
+        <article class="mini ss-city"><h3>Loading city outlook…</h3><p>Fetching the live forecast (National Weather Service first, Open-Meteo as fallback). If data cannot be loaded, this section will say so — missing data is never shown as zero snow.</p></article>
       </div>
       <h2 style="margin-top:44px">Multi-day outlook by city</h2>
       <p>Estimated closure chance for each school morning, from the preceding 6 p.m.–8 a.m. window. Weekend mornings show snowfall only, since there is no regular school day. Missing forecast data is labelled unavailable — never shown as zero snow. Estimates are capped at 95%.</p>
-      <div class="ss-table-wrap"><table class="ss-table" id="ss-city-table"><thead><tr><th>City</th><th>Outlook</th></tr></thead><tbody><tr><td colspan="2">Loading live National Weather Service grid data…</td></tr></tbody></table></div>
+      <div class="ss-table-wrap"><table class="ss-table" id="ss-city-table"><thead><tr><th>City</th><th>Outlook</th></tr></thead><tbody><tr><td colspan="2">Loading live forecast data…</td></tr></tbody></table></div>
       <h2 style="margin-top:44px">Regional closure thresholds, in plain language</h2>
       <p>Two inches of snow is routine in a snowbelt city and disruptive where plows and salt trucks are rare. So SnowSignal compares overnight snow with a regional reference point instead of using one national number:</p>
       <div class="ss-table-wrap"><table class="ss-table"><thead><tr><th>Region</th><th>Reference overnight snowfall</th><th>What it means</th></tr></thead><tbody>
@@ -176,7 +176,7 @@
       <h3>Is the snow day calculator accurate?</h3>
       <p>It is a transparent estimate based on the official forecast and closure-risk factors. It cannot know a district's final decision, road treatment, staffing, or bus conditions, so it should be read as a likelihood guide rather than a guarantee. See the <a href="accuracy/">accuracy and methodology page</a> for the full explanation.</p>
       <h3>What data does the snow day predictor use?</h3>
-      <p>It uses National Weather Service grid forecast data for snowfall, ice, temperature, wind, precipitation chance, and active winter alerts for the selected US location and school date.</p>
+      <p>The calculator uses National Weather Service grid forecast data for snowfall, ice, temperature, wind, precipitation chance, and active winter alerts for the selected US location and school date. The city outlook above uses the same National Weather Service data first; if that feed cannot be reached from your network, it falls back to Open-Meteo hourly forecast data (snowfall, temperature, wind — no ice or alert data) and labels the source on each card.</p>
       <h3>Why does the overnight window matter?</h3>
       <p>Snow and ice that fall between 6 p.m. and 8 a.m. are what road crews must clear before buses roll, so the city outlook above is built from that window rather than a whole calendar day. Snow after midnight counts most, because there is the least time to clear it.</p>
     </div>
@@ -274,7 +274,12 @@
     return Math.round(clamp(s,0,95));
   }
   function fetchJson(url,attempt){
-    return fetch(url).then(function(res){
+    var opts={};
+    if(typeof AbortController!=="undefined"){
+      var ctl=new AbortController();opts.signal=ctl.signal;
+      setTimeout(function(){ctl.abort();},8000);
+    }
+    return fetch(url,opts).then(function(res){
       if(!res.ok)throw new Error("Request failed ("+res.status+")");
       return res.json();
     }).catch(function(err){
@@ -333,11 +338,11 @@
       return '<div class="ss-barwrap"><div class="ss-bar" style="height:'+height+'px" title="'+h.label+":00 "+r1(h.inches)+' in"></div><span>'+h.label+"</span></div>";
     }).join("")+"</div>";
   }
-  function cardHtml(city,gp,d){
+  function cardHtml(city,gp,d,source){
     if(!d.found){
       return '<article class="mini ss-city"><h3>'+esc(city.name)+'</h3><p class="ss-miss">Data unavailable for the next school morning right now. Missing forecast data is never shown as zero snow — check the official National Weather Service forecast or try the calculator above.</p></article>';
     }
-    var iceNote=d.iceIn>0?r1(d.iceIn)+" in ice accumulation in the window":"No ice accumulation in the window";
+    var iceNote=d.iceIn>0?r1(d.iceIn)+" in ice accumulation in the window":(source==="Open-Meteo fallback"?"Ice data not available from the fallback source":"No ice accumulation in the window");
     var tempWind=[];
     if(d.minTempF!=null)tempWind.push("Morning low (5–8 a.m.): <b>"+Math.round(d.minTempF)+"°F</b>");
     if(d.windMph!=null)tempWind.push("wind to <b>"+Math.round(d.windMph)+" mph</b>");
@@ -348,7 +353,7 @@
       "<li>"+esc(iceNote)+"</li>"+
       (tempWind.length?"<li>"+tempWind.join(" · ")+"</li>":"")+"</ul>"+
       barsHtml(city,gp,d)+
-      '<p class="ss-sub">Hourly snowfall, 18:00–08:00 local. Estimate only — districts decide.</p></article>';
+      '<p class="ss-sub">Hourly snowfall, 18:00–08:00 local. Data source: '+esc(source||"National Weather Service")+'. Estimate only — districts decide.</p></article>';
   }
   function loadCity(city){
     return fetchJson("https://api.weather.gov/points/"+city.lat+","+city.lon).then(function(points){
@@ -370,10 +375,51 @@
         for(var j=0;j<days.length;j++){if(!days[j].weekend){nextSchool=days[j];break;}}
         if(!nextSchool)nextSchool=days[0];
         var updated=gp.updateTime||null;
-        return {city:city,gp:gp,days:days,nextSchool:nextSchool,updated:updated,tz:tz};
+        return {city:city,gp:gp,days:days,nextSchool:nextSchool,updated:updated,tz:tz,source:"National Weather Service"};
       });
     }).catch(function(){
-      return {city:city,error:true,days:null,nextSchool:null};
+      return loadCityOpenMeteo(city).catch(function(){
+        return {city:city,error:true,days:null,nextSchool:null};
+      });
+    });
+  }
+  // Fallback when api.weather.gov is unreachable from the visitor's network.
+  // Open-Meteo hourly snowfall is in cm; convert to mm so the same
+  // dayData()/barsHtml() math (mm -> inches) applies unchanged.
+  function loadCityOpenMeteo(city){
+    var url="https://api.open-meteo.com/v1/forecast?latitude="+city.lat+"&longitude="+city.lon+
+      "&hourly=snowfall,temperature_2m,wind_speed_10m&timezone=auto&forecast_days=7";
+    return fetchJson(url).then(function(data){
+      var h=(data&&data.hourly)||{};
+      var times=h.time||[];
+      if(!times.length)throw new Error("No Open-Meteo data");
+      var offset=(data.utc_offset_seconds||0)*1000;
+      var tz=data.timezone||"America/New_York";
+      function series(arr,scale){
+        var out=[];
+        times.forEach(function(t,i){
+          var v=arr?arr[i]:null;
+          if(v==null)return;
+          var ms=Date.parse(t+"Z")-offset;
+          if(!isFinite(ms))return;
+          out.push({validTime:new Date(ms).toISOString()+"/PT1H",value:Number(v)*scale});
+        });
+        return {values:out};
+      }
+      var gp={
+        snowfallAmount:series(h.snowfall,10),
+        iceAccumulation:{values:[]},
+        temperature:series(h.temperature_2m,1),
+        windSpeed:series(h.wind_speed_10m,1)
+      };
+      if(!gp.snowfallAmount.values.length)throw new Error("No Open-Meteo snowfall");
+      var todayKey=dateKeyInTz(new Date(),tz);
+      var days=[];
+      for(var i=1;i<=5;i++)days.push(dayData(city,gp,[],addDaysKey(todayKey,i),tz));
+      var nextSchool=null;
+      for(var j=0;j<days.length;j++){if(!days[j].weekend){nextSchool=days[j];break;}}
+      if(!nextSchool)nextSchool=days[0];
+      return {city:city,gp:gp,days:days,nextSchool:nextSchool,updated:null,tz:tz,source:"Open-Meteo fallback"};
     });
   }
   function render(results){
@@ -383,7 +429,7 @@
     if(!cardsEl||!tableEl)return;
     cardsEl.innerHTML=results.map(function(r){
       if(r.error)return '<article class="mini ss-city"><h3>'+esc(r.city.name)+'</h3><p class="ss-miss">Data unavailable right now. Missing forecast data is never shown as zero snow — check the official National Weather Service forecast or try the calculator above.</p></article>';
-      return cardHtml(r.city,r.gp,r.nextSchool);
+      return cardHtml(r.city,r.gp,r.nextSchool,r.source);
     }).join("");
     var headerDays=null;
     results.forEach(function(r){if(!headerDays&&r.days)headerDays=r.days;});
@@ -394,17 +440,22 @@
     if(headerDays){
       var thead="<thead><tr><th>City</th>"+headerDays.map(function(d){return "<th>"+esc(labelOfKey(d.key))+"</th>";}).join("")+"</tr></thead>";
       var tbody="<tbody>"+results.map(function(r){
-        var head="<th>"+esc(r.city.name)+'<br><span class="ss-sub">'+esc(r.city.region)+" · ref "+r.city.ref.toFixed(1)+" in</span></th>";
+        var head="<th>"+esc(r.city.name)+'<br><span class="ss-sub">'+esc(r.city.region)+" · ref "+r.city.ref.toFixed(1)+" in"+(r.source?" · "+esc(r.source):"")+"</span></th>";
         if(r.error||!r.days)return "<tr>"+head+headerDays.map(function(){return '<td><span class="ss-miss">Data unavailable</span></td>';}).join("")+"</tr>";
         return "<tr>"+head+r.days.map(function(d){return "<td>"+cellHtml(d)+"</td>";}).join("")+"</tr>";
       }).join("")+"</tbody>";
       tableEl.innerHTML=thead+tbody;
     }
     var stamps=results.filter(function(r){return r.updated;}).map(function(r){return Date.parse(r.updated);}).filter(isFinite);
+    var anyNws=results.some(function(r){return r.source==="National Weather Service";});
+    var anyOm=results.some(function(r){return r.source==="Open-Meteo fallback";});
     if(statusEl){
+      var srcText=anyNws&&anyOm?"Live forecast data (National Weather Service, with Open-Meteo fallback where the NWS feed was unreachable)"
+        :anyOm?"Live Open-Meteo forecast data (National Weather Service feed unreachable from this network)"
+        :"Live National Weather Service grid data";
       statusEl.textContent=stamps.length
-        ?"Live National Weather Service grid data, updated "+new Date(Math.max.apply(null,stamps)).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit",timeZoneName:"short"})+". Estimates only — districts decide."
-        :"Live National Weather Service grid data. Estimates only — districts decide.";
+        ?srcText+", updated "+new Date(Math.max.apply(null,stamps)).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit",timeZoneName:"short"})+". Estimates only — districts decide."
+        :srcText+". Estimates only — districts decide.";
     }
   }
   function init(){
