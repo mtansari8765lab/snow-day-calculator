@@ -47,7 +47,7 @@
       score += snowPoints;
       factors.push(`Forecast overnight snow is ${round1(snow)} in, compared with a ${threshold.inches} in regional reference point (+${Math.round(snowPoints)}).`);
     } else {
-      factors.push("No measurable overnight snow is in the NWS grid forecast for the school window (+0).");
+      factors.push(`No measurable overnight snow is in the ${input.sourceLabel || "National Weather Service"} forecast for the school window (+0).`);
     }
 
     if(snow > 0 && morningSnow >= snow*0.5){
@@ -147,10 +147,103 @@
     }
     return {start:midnight.getTime()-6*3600000, morningStart:midnight.getTime()+3*3600000, end:midnight.getTime()+8*3600000, midnight:midnight.getTime()};
   }
-  async function fetchJson(url){
-    const res = await fetch(url);
-    if(!res.ok) throw new Error(`Request failed (${res.status}) for ${new URL(url).hostname}`);
-    return res.json();
+  async function fetchJson(url, attempt){
+    const opts = {};
+    let timer = null;
+    if(typeof AbortController !== "undefined"){
+      const ctl = new AbortController(); opts.signal = ctl.signal;
+      timer = setTimeout(()=>ctl.abort(), 8000);
+    }
+    try{
+      const res = await fetch(url, opts);
+      if(timer) clearTimeout(timer);
+      if(!res.ok){ const err = new Error(`Request failed (${res.status}) for ${new URL(url).hostname}`); err.status = res.status; throw err; }
+      return await res.json();
+    }catch(err){
+      if(timer) clearTimeout(timer);
+      const retryable = !err.status || err.status >= 500;
+      if(attempt || !retryable) throw err;
+      await new Promise(resolve=>setTimeout(resolve,1200));
+      return fetchJson(url, 1);
+    }
+  }
+  async function loadNwsForecast(place){
+    const points = await fetchJson(`https://api.weather.gov/points/${place.lat},${place.lon}`);
+    const props = points.properties || {};
+    if(!props.forecastGridData || !props.forecastHourly) throw new Error("The National Weather Service does not provide a forecast grid for that location.");
+    const [grid, hourly, alertsData] = await Promise.all([
+      fetchJson(props.forecastGridData),
+      fetchJson(props.forecastHourly),
+      fetchJson(`https://api.weather.gov/alerts/active?point=${place.lat},${place.lon}`).catch(()=>({features:[]}))
+    ]);
+    const gp = grid.properties || {};
+    return {
+      gp,
+      periods: (hourly.properties && hourly.properties.periods) || [],
+      alerts: (alertsData.features || []).map(f=>({event:f.properties && f.properties.event, headline:f.properties && f.properties.headline, web:f.properties && f.properties.web, id:f.id})),
+      timeZone: props.timeZone || Intl.DateTimeFormat().resolvedOptions().timeZone,
+      office: props.forecastOffice || null,
+      updated: gp.updateTime || (hourly.properties && hourly.properties.generatedAt) || null,
+      source: "National Weather Service"
+    };
+  }
+  // Fallback when api.weather.gov is unreachable from the visitor's network.
+  // Open-Meteo hourly snowfall is in cm; convert to mm so the same grid
+  // math (mm -> inches) and scoring apply unchanged. No ice/alert data.
+  async function loadOpenMeteoForecast(place, dateKey){
+    const today = new Date(); today.setHours(0,0,0,0);
+    const selected = new Date(`${dateKey}T12:00:00`);
+    const daysNeeded = Math.round((selected - today)/86400000) + 2;
+    const forecastDays = clamp(daysNeeded, 2, 16);
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${place.lat}&longitude=${place.lon}&hourly=snowfall,temperature_2m,wind_speed_10m&timezone=auto&forecast_days=${forecastDays}`;
+    const data = await fetchJson(url);
+    const h = (data && data.hourly) || {};
+    const times = h.time || [];
+    if(!times.length) throw new Error("No Open-Meteo data");
+    const offset = (data.utc_offset_seconds || 0)*1000;
+    const series = (arr, scale)=>{
+      const out = [];
+      times.forEach((t,i)=>{
+        const v = arr ? arr[i] : null;
+        if(v == null) return;
+        const ms = Date.parse(`${t}Z`) - offset;
+        if(!Number.isFinite(ms)) return;
+        out.push({validTime:`${new Date(ms).toISOString()}/PT1H`, value:Number(v)*scale});
+      });
+      return {values:out};
+    };
+    const gp = {
+      snowfallAmount: series(h.snowfall, 10),
+      iceAccumulation: {values:[]},
+      temperature: series(h.temperature_2m, 1),
+      windSpeed: series(h.wind_speed_10m, 1),
+      probabilityOfPrecipitation: {values:[]}
+    };
+    if(!gp.snowfallAmount.values.length) throw new Error("No Open-Meteo snowfall data");
+    const periods = times.map(t=>{
+      const ms = Date.parse(`${t}Z`) - offset;
+      return Number.isFinite(ms) ? {startTime:new Date(ms).toISOString()} : null;
+    }).filter(Boolean);
+    return {
+      gp,
+      periods,
+      alerts: [],
+      timeZone: data.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone,
+      office: null,
+      updated: null,
+      source: "Open-Meteo fallback"
+    };
+  }
+  async function loadForecast(place, dateKey){
+    try{
+      return await loadNwsForecast(place);
+    }catch(nwsErr){
+      try{
+        return await loadOpenMeteoForecast(place, dateKey);
+      }catch(omErr){
+        throw new Error("Both forecast feeds (National Weather Service and Open-Meteo) could not be reached from this network.");
+      }
+    }
   }
   async function geocode(query){
     const q = query.trim();
@@ -202,25 +295,18 @@
       button.disabled = true; status.textContent = "Checking the official National Weather Service forecast…"; result.hidden = true;
       try{
         const place = await geocode(locationText);
-        const points = await fetchJson(`https://api.weather.gov/points/${place.lat},${place.lon}`);
-        const props = points.properties || {};
-        if(!props.forecastGridData || !props.forecastHourly) throw new Error("The National Weather Service does not provide a forecast grid for that location.");
-        const [grid, hourly, alertsData] = await Promise.all([
-          fetchJson(props.forecastGridData),
-          fetchJson(props.forecastHourly),
-          fetchJson(`https://api.weather.gov/alerts/active?point=${place.lat},${place.lon}`).catch(()=>({features:[]}))
-        ]);
-        const timeZone = props.timeZone || Intl.DateTimeFormat().resolvedOptions().timeZone;
-        const periods = (hourly.properties && hourly.properties.periods) || [];
-        const win = windowForDate(periods,dateKey,timeZone);
-        const gp = grid.properties || {};
+        const forecast = await loadForecast(place, dateKey);
+        const timeZone = forecast.timeZone;
+        const win = windowForDate(forecast.periods,dateKey,timeZone);
+        const gp = forecast.gp;
         const snowMm = sumGridAmount(gp.snowfallAmount && gp.snowfallAmount.values, win.start, win.end);
+        if(!snowMm.found) throw new Error(`Forecast snowfall data is unavailable for the selected school date from the ${forecast.source} feed.`);
         const morningSnowMm = sumGridAmount(gp.snowfallAmount && gp.snowfallAmount.values, win.morningStart, win.end);
         const iceMm = sumGridAmount(gp.iceAccumulation && gp.iceAccumulation.values, win.start, win.end);
         const tempC = extremeGridValue(gp.temperature && gp.temperature.values, win.morningStart, win.end, "min");
         const windKmh = extremeGridValue(gp.windSpeed && gp.windSpeed.values, win.start, win.end, "max");
         const pop = extremeGridValue(gp.probabilityOfPrecipitation && gp.probabilityOfPrecipitation.values, win.start, win.end, "max");
-        const alerts = (alertsData.features || []).map(f=>({event:f.properties && f.properties.event, headline:f.properties && f.properties.headline, web:f.properties && f.properties.web, id:f.id}));
+        const alerts = forecast.alerts;
         const selected = new Date(`${dateKey}T12:00:00`);
         const estimate = scoreEstimate({
           snowInches:snowMm.value/25.4,
@@ -234,18 +320,22 @@
           schoolLevel,
           isWeekend: selected.getDay()===0 || selected.getDay()===6,
           leadHours: Math.max(0,(win.end-Date.now())/3600000),
-          dataComplete: snowMm.found
+          dataComplete: snowMm.found,
+          sourceLabel: forecast.source
         });
-        const updated = gp.updateTime || (hourly.properties && hourly.properties.generatedAt) || new Date().toISOString();
+        const updated = forecast.updated || new Date().toISOString();
         const updatedText = new Date(updated).toLocaleString("en-US",{timeZone,month:"short",day:"numeric",hour:"numeric",minute:"2-digit",timeZoneName:"short"});
         const forecastUrl = `https://forecast.weather.gov/MapClick.php?lat=${place.lat}&lon=${place.lon}`;
         document.getElementById("score").textContent = `${estimate.score}%`;
         const badge = document.getElementById("badge"); badge.textContent = `${estimate.label} estimate`; badge.className = `badge ${estimate.label.toLowerCase().replace(" ","-")}`;
         document.getElementById("meter-fill").style.width = `${estimate.score}%`;
         document.getElementById("result-title").textContent = `Estimated chance for ${place.label}`;
-        document.getElementById("result-meta").innerHTML = `School date: <strong>${selected.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"})}</strong> · NWS office: ${props.forecastOffice || "local forecast office"} · Data updated: ${updatedText} · Confidence: ${estimate.confidence}`;
+        const sourceText = forecast.source === "Open-Meteo fallback"
+          ? "Data source: Open-Meteo fallback — ice/alert data unavailable"
+          : `Data source: National Weather Service${forecast.office ? ` · NWS office: ${forecast.office}` : ""}`;
+        document.getElementById("result-meta").innerHTML = `School date: <strong>${selected.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"})}</strong> · ${sourceText} · Data updated: ${updatedText} · Confidence: ${estimate.confidence}`;
         document.getElementById("snow-metric").textContent = `${round1(snowMm.value/25.4)} in`;
-        document.getElementById("ice-metric").textContent = `${round1(iceMm.value/25.4)} in`;
+        document.getElementById("ice-metric").textContent = forecast.source === "Open-Meteo fallback" ? "—" : `${round1(iceMm.value/25.4)} in`;
         document.getElementById("temp-metric").textContent = tempC == null ? "—" : `${Math.round(tempC*9/5+32)}°F`;
         document.getElementById("wind-metric").textContent = windKmh == null ? "—" : `${Math.round(windKmh*0.621371)} mph`;
         document.getElementById("pop-metric").textContent = pop == null ? "—" : `${Math.round(pop)}%`;
@@ -253,10 +343,10 @@
         document.getElementById("factors").innerHTML = estimate.factors.map(f=>`<li>${f}</li>`).join("");
         const alertBox = document.getElementById("alerts");
         const relevant = alerts.filter(a=>ALERT_WEIGHTS.some(([pattern])=>pattern.test(a.event||"")));
-        alertBox.innerHTML = relevant.length ? relevant.map(a=>`<div class="alert"><strong>${a.event}</strong><br>${a.headline || "See the official alert for details."} ${a.web ? `<a href="${a.web}" rel="noopener">Official alert</a>` : ""}</div>`).join("") : `<p class="small">No active NWS winter storm, ice, blizzard, or wind-chill alert was returned for this point.</p>`;
+        alertBox.innerHTML = relevant.length ? relevant.map(a=>`<div class="alert"><strong>${a.event}</strong><br>${a.headline || "See the official alert for details."} ${a.web ? `<a href="${a.web}" rel="noopener">Official alert</a>` : ""}</div>`).join("") : forecast.source === "Open-Meteo fallback" ? `<p class="small">Ice and active-alert data are unavailable from the Open-Meteo fallback source, so this estimate uses snowfall, temperature, and wind only. Check <a href="https://www.weather.gov/" rel="noopener">weather.gov</a> for official alerts.</p>` : `<p class="small">No active NWS winter storm, ice, blizzard, or wind-chill alert was returned for this point.</p>`;
         document.getElementById("official-links").innerHTML = `<a href="${forecastUrl}" rel="noopener">Official NWS forecast for this location</a> · <a href="https://www.weather.gov/" rel="noopener">weather.gov</a>`;
         document.getElementById("threshold-note").textContent = estimate.threshold.note;
-        status.textContent = "Estimate ready. This is not an official school announcement.";
+        status.textContent = forecast.source === "Open-Meteo fallback" ? "Estimate ready (Open-Meteo fallback — National Weather Service feed unreachable). This is not an official school announcement." : "Estimate ready. This is not an official school announcement.";
         result.hidden = false;
       }catch(err){
         const msg = String(err.message || "");
@@ -268,5 +358,5 @@
     });
   }
   if(typeof document !== "undefined") document.addEventListener("DOMContentLoaded", init);
-  if(typeof module !== "undefined" && module.exports) module.exports = {scoreEstimate,thresholdForState,sumGridAmount,windowForDate};
+  if(typeof module !== "undefined" && module.exports) module.exports = {scoreEstimate,thresholdForState,sumGridAmount,windowForDate,geocode,loadForecast,loadNwsForecast,loadOpenMeteoForecast,fetchJson};
 })();
