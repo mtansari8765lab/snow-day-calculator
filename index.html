@@ -122,7 +122,7 @@
         <p>Searchers use “snow day calculator,” “snow day predictor,” and “school closing predictions” for the same job: turning tonight’s forecast into a practical closure estimate. SnowSignal keeps the number tied to official forecast fields instead of presenting a mystery percentage.</p>
       </div>
       <div class="cards">
-        <article class="mini"><h3>Snow timing matters</h3><p>Snow that falls after midnight is harder to clear before buses roll. The model weights the 6 p.m.–9 a.m. school window and gives extra weight to snow near the morning commute.</p></article>
+        <article class="mini"><h3>Snow timing matters</h3><p>Snow that falls after midnight is harder to clear before buses roll. The model weights the 6 p.m.–8 a.m. school window and gives extra weight to snow near the morning commute.</p></article>
         <article class="mini"><h3>Ice can beat snow</h3><p>A small amount of freezing rain can close schools faster than several inches of dry snow. Forecast ice and Ice Storm Warnings therefore carry heavy weight.</p></article>
         <article class="mini"><h3>Place changes the answer</h3><p>Two inches can be routine in a snowbelt city and disruptive in a low-snow region. The estimate compares forecast snow with a regional reference point and explains that choice.</p></article>
       </div>
@@ -146,7 +146,7 @@
       <div class="ss-table-wrap"><table class="ss-table"><thead><tr><th>Region</th><th>Reference overnight snowfall</th><th>What it means</th></tr></thead><tbody>
       <tr><td>Low-snow region</td><td>1.5 in</td><td>AL, AR, FL, GA, KY, LA, MS, NC, OK, SC, TN, TX, VA — small totals can overwhelm limited snow equipment.</td></tr>
       <tr><td>Moderate-snow region</td><td>3 in</td><td>DE, DC, IN, MD, MO, NJ, OH, PA, WV — districts cope with light snow; several inches overnight strains clearing.</td></tr>
-      <tr><td>Snowbelt region</td><td>5 in</td><td>AK, CO, CT, IA, IL, MA, ME, MI, MN, MT, ND, NE, NH, NY, RI, SD, VT, WI, WY — heavy equipment and experience; only bigger storms move the estimate much.</td></tr>
+      <tr><td>Snowbelt region</td><td>5 in</td><td>AK, CO, CT, IA, MA, ME, MI, MN, MT, ND, NE, NH, NY, RI, SD, VT, WI, WY — heavy equipment and experience; only bigger storms move the estimate much.</td></tr>
       <tr><td>General US region</td><td>3.5 in</td><td>All other states — a middle reference where no stronger regional pattern applies.</td></tr>
       </tbody></table></div>
       <p>Ice can beat snow: even a thin glaze of freezing rain in the overnight window raises the estimate sharply, because buses cannot grip icy roads no matter how good the plows are. Bitter morning cold and strong wind add smaller amounts. For the full method and its limits, read <a href="accuracy/">how the SnowSignal estimate works</a> and <a href="how-it-works/">how it works</a>.</p>
@@ -168,7 +168,7 @@
       <table><thead><tr><th>Region</th><th>Reference snowfall</th><th>States</th></tr></thead><tbody>
       <tr><td>Low-snow region</td><td>1.5 in</td><td>AL, AR, FL, GA, KY, LA, MS, NC, OK, SC, TN, TX, VA</td></tr>
       <tr><td>Moderate-snow region</td><td>3 in</td><td>DE, DC, IN, MD, MO, NJ, OH, PA, WV</td></tr>
-      <tr><td>Snowbelt region</td><td>5 in</td><td>AK, CO, CT, IA, IL, MA, ME, MI, MN, MT, ND, NE, NH, NY, RI, SD, VT, WI, WY</td></tr>
+      <tr><td>Snowbelt region</td><td>5 in</td><td>AK, CO, CT, IA, MA, ME, MI, MN, MT, ND, NE, NH, NY, RI, SD, VT, WI, WY</td></tr>
       <tr><td>General US region</td><td>3.5 in</td><td>All other states</td></tr>
       </tbody></table>
       <p>Weekend dates return 0% because there is no regular school day, and all estimates are capped at 95% — no forecast can guarantee a closure.</p>
@@ -227,7 +227,9 @@
     return result;
   }
   function dateKeyInTz(date,tz){
-    return new Intl.DateTimeFormat("en-CA",{timeZone:tz,year:"numeric",month:"2-digit",day:"2-digit"}).format(date);
+    var parts=new Intl.DateTimeFormat("en-US",{timeZone:tz,year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(date);
+    var o={};parts.forEach(function(x){o[x.type]=x.value;});
+    return o.year+"-"+o.month+"-"+o.day;
   }
   function addDaysKey(key,n){
     var p=key.split("-"),d=new Date(Date.UTC(+p[0],+p[1]-1,+p[2]+n));
@@ -271,10 +273,13 @@
     if(snowIn===0&&iceIn===0&&!alertPts&&minTempF>32)s=Math.min(s,3);
     return Math.round(clamp(s,0,95));
   }
-  function fetchJson(url){
-    return fetch(url,{headers:{"Accept":"application/geo+json, application/json"}}).then(function(res){
+  function fetchJson(url,attempt){
+    return fetch(url).then(function(res){
       if(!res.ok)throw new Error("Request failed ("+res.status+")");
       return res.json();
+    }).catch(function(err){
+      if(attempt)return Promise.reject(err);
+      return new Promise(function(resolve){setTimeout(resolve,1200);}).then(function(){return fetchJson(url,1);});
     });
   }
   function alertPointsFor(alerts,win){
@@ -382,6 +387,10 @@
     }).join("");
     var headerDays=null;
     results.forEach(function(r){if(!headerDays&&r.days)headerDays=r.days;});
+    if(!headerDays){
+      var baseKey=dateKeyInTz(new Date(),"America/New_York");
+      headerDays=[1,2,3,4,5].map(function(i){return {key:addDaysKey(baseKey,i)};});
+    }
     if(headerDays){
       var thead="<thead><tr><th>City</th>"+headerDays.map(function(d){return "<th>"+esc(labelOfKey(d.key))+"</th>";}).join("")+"</tr></thead>";
       var tbody="<tbody>"+results.map(function(r){
