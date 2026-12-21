@@ -23,6 +23,25 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is the snow day calculator accurate?","acceptedAnswer":{"@type":"Answer","text":"It is a transparent estimate based on the official forecast and closure-risk factors. It cannot know a district's final decision, road treatment, staffing, or bus conditions, so it should be read as a likelihood guide rather than a guarantee."}},{"@type":"Question","name":"What data does the snow day predictor use?","acceptedAnswer":{"@type":"Answer","text":"It uses National Weather Service grid forecast data for snowfall, ice, temperature, wind, precipitation chance, and active winter alerts for the selected US location and school date."}}]}
 </script>
+<style>
+.ss-city-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.ss-city ul{color:#d7e6f7;padding-left:1.2rem}.ss-city li{margin:6px 0}
+.ss-big{font-size:2.6rem;font-weight:900;color:#fff;margin:6px 0;line-height:1}
+.ss-big span{font-size:.95rem;font-weight:650;color:var(--muted)}
+.ss-when{color:var(--muted)}
+.ss-sub{color:var(--muted);font-size:.85rem}
+.ss-miss{color:#fde68a;font-style:italic}
+.ss-pill{display:inline-block;padding:2px 9px;border-radius:99px;font-weight:800;border:1px solid var(--line)}
+.ss-lo{color:var(--good)}.ss-mid{color:var(--warn)}.ss-hi{color:var(--bad)}
+.ss-bars{display:flex;align-items:flex-end;gap:3px;height:110px;margin-top:12px}
+.ss-barwrap{flex:1;text-align:center;font-size:10px;color:var(--muted)}
+.ss-bar{background:#38bdf8;border-radius:3px 3px 0 0;min-height:4px}
+.ss-bar-miss{background:repeating-linear-gradient(45deg,#f59e0b 0 3px,transparent 3px 6px)}
+.ss-table-wrap{overflow-x:auto}
+.ss-table{width:100%;border-collapse:collapse;background:rgba(255,255,255,.06);border-radius:14px;overflow:hidden;min-width:760px}
+.ss-table th,.ss-table td{border:1px solid var(--line);padding:10px;text-align:left;vertical-align:top}
+.ss-table thead th{background:rgba(255,255,255,.1);color:#fff}
+</style>
 </head>
 <body>
 <a class="skip" href="#calculator">Skip to calculator</a>
@@ -41,7 +60,7 @@
         <h1>Snow Day Calculator</h1>
         <p class="lede">Estimate the chance of a snow day from the weather that actually matters for buses: overnight snow, ice, morning temperature, wind, and active National Weather Service winter alerts.</p>
         <div class="hero-points" aria-label="Calculator strengths">
-          <div class="point"><strong>Overnight window</strong><span>Snow from 6 p.m. to 9 a.m. counts most.</span></div>
+          <div class="point"><strong>Overnight window</strong><span>The city outlook below uses 6 p.m. to 8 a.m. — the hours crews must clear before buses roll.</span></div>
           <div class="point"><strong>Transparent score</strong><span>Every factor that raised or lowered the estimate is shown.</span></div>
           <div class="point"><strong>Honest limits</strong><span>Districts decide. This tool estimates weather risk only.</span></div>
         </div>
@@ -109,6 +128,31 @@
       </div>
     </div>
   </section>
+  <section id="city-outlook">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>The overnight window: 6 p.m. to 8 a.m.</h2>
+        <p>Closures are decided on what falls while crews have the least time to clear it. The city outlook below builds each estimate from the window between <strong>6 p.m. the evening before and 8 a.m. the school morning</strong>, rather than from a whole calendar day's snowfall. Snow that arrives after midnight matters most, because there are fewer hours to plow, salt, and check bus routes before the morning run. Each city card shows the next school morning's window hour by hour, using live National Weather Service grid data.</p>
+        <p class="small" id="ss-city-status" role="status" aria-live="polite">Loading live National Weather Service grid data for Buffalo, Boston, Chicago, Denver, Atlanta, and Dallas…</p>
+      </div>
+      <div class="ss-city-grid" id="ss-city-cards">
+        <article class="mini ss-city"><h3>Loading city outlook…</h3><p>Fetching the live National Weather Service forecast. If data cannot be loaded, this section will say so — missing data is never shown as zero snow.</p></article>
+      </div>
+      <h2 style="margin-top:44px">Multi-day outlook by city</h2>
+      <p>Estimated closure chance for each school morning, from the preceding 6 p.m.–8 a.m. window. Weekend mornings show snowfall only, since there is no regular school day. Missing forecast data is labelled unavailable — never shown as zero snow. Estimates are capped at 95%.</p>
+      <div class="ss-table-wrap"><table class="ss-table" id="ss-city-table"><thead><tr><th>City</th><th>Outlook</th></tr></thead><tbody><tr><td colspan="2">Loading live National Weather Service grid data…</td></tr></tbody></table></div>
+      <h2 style="margin-top:44px">Regional closure thresholds, in plain language</h2>
+      <p>Two inches of snow is routine in a snowbelt city and disruptive where plows and salt trucks are rare. So SnowSignal compares overnight snow with a regional reference point instead of using one national number:</p>
+      <div class="ss-table-wrap"><table class="ss-table"><thead><tr><th>Region</th><th>Reference overnight snowfall</th><th>What it means</th></tr></thead><tbody>
+      <tr><td>Low-snow region</td><td>1.5 in</td><td>AL, AR, FL, GA, KY, LA, MS, NC, OK, SC, TN, TX, VA — small totals can overwhelm limited snow equipment.</td></tr>
+      <tr><td>Moderate-snow region</td><td>3 in</td><td>DE, DC, IN, MD, MO, NJ, OH, PA, WV — districts cope with light snow; several inches overnight strains clearing.</td></tr>
+      <tr><td>Snowbelt region</td><td>5 in</td><td>AK, CO, CT, IA, IL, MA, ME, MI, MN, MT, ND, NE, NH, NY, RI, SD, VT, WI, WY — heavy equipment and experience; only bigger storms move the estimate much.</td></tr>
+      <tr><td>General US region</td><td>3.5 in</td><td>All other states — a middle reference where no stronger regional pattern applies.</td></tr>
+      </tbody></table></div>
+      <p>Ice can beat snow: even a thin glaze of freezing rain in the overnight window raises the estimate sharply, because buses cannot grip icy roads no matter how good the plows are. Bitter morning cold and strong wind add smaller amounts. For the full method and its limits, read <a href="accuracy/">how the SnowSignal estimate works</a> and <a href="how-it-works/">how it works</a>.</p>
+      <p>More SnowSignal guides: <a href="canada/">Snow Day Calculator Canada</a> · <a href="guides/how-much-snow-causes-a-snow-day/">How much snow causes a snow day?</a> · <a href="guides/freezing-rain-and-school-closures/">Freezing rain and school closures</a> · <a href="guides/when-do-schools-call-snow-days/">When do schools call snow days?</a> · <a href="school-delay-vs-closure/">School delay vs closure</a></p>
+    </div>
+  </section>
   <section>
     <div class="wrap prose">
       <h2>How accurate is the snow day calculator?</h2>
@@ -128,6 +172,13 @@
       <tr><td>General US region</td><td>3.5 in</td><td>All other states</td></tr>
       </tbody></table>
       <p>Weekend dates return 0% because there is no regular school day, and all estimates are capped at 95% — no forecast can guarantee a closure.</p>
+      <h2>Snow day calculator questions</h2>
+      <h3>Is the snow day calculator accurate?</h3>
+      <p>It is a transparent estimate based on the official forecast and closure-risk factors. It cannot know a district's final decision, road treatment, staffing, or bus conditions, so it should be read as a likelihood guide rather than a guarantee. See the <a href="accuracy/">accuracy and methodology page</a> for the full explanation.</p>
+      <h3>What data does the snow day predictor use?</h3>
+      <p>It uses National Weather Service grid forecast data for snowfall, ice, temperature, wind, precipitation chance, and active winter alerts for the selected US location and school date.</p>
+      <h3>Why does the overnight window matter?</h3>
+      <p>Snow and ice that fall between 6 p.m. and 8 a.m. are what road crews must clear before buses roll, so the city outlook above is built from that window rather than a whole calendar day. Snow after midnight counts most, because there is the least time to clear it.</p>
     </div>
   </section>
 </main>
@@ -138,6 +189,226 @@
     <nav class="footer-links" aria-label="Site Directory"><a href="https://mtansari8765lab.github.io/snow-day-calculator/">SnowSignal — Snow Day Calculator</a> · <a href="https://mtansari8765lab.github.io/">MaxTools home</a> · <a href="https://mtansari8765lab.github.io/oz-to-lbs/">Oz to Lbs &amp; Lbs to Oz Converter</a> · <a href="https://mtansari8765lab.github.io/wordle-help/">Wordle Help &amp; Word Solver</a> · <a href="https://mtansari8765lab.github.io/steadycents/">Dr. Budget (SteadyCents)</a> · <a href="https://mtansari8765lab.github.io/findaro/">Dr. Find (Findaro)</a> · <a href="https://mtansari8765lab.github.io/trade-calc/">Dr. Building (TradeCalc)</a></nav>
   </div>
 </footer>
+<script>
+(function(){
+  "use strict";
+  var CITIES=[
+    {name:"Buffalo, NY",state:"NY",lat:42.8864,lon:-78.8784,region:"Snowbelt",ref:5},
+    {name:"Boston, MA",state:"MA",lat:42.3601,lon:-71.0589,region:"Snowbelt",ref:5},
+    {name:"Chicago, IL",state:"IL",lat:41.8781,lon:-87.6298,region:"General US",ref:3.5},
+    {name:"Denver, CO",state:"CO",lat:39.7392,lon:-104.9903,region:"Snowbelt",ref:5},
+    {name:"Atlanta, GA",state:"GA",lat:33.7490,lon:-84.3880,region:"Low-snow",ref:1.5},
+    {name:"Dallas, TX",state:"TX",lat:32.7767,lon:-96.7970,region:"Low-snow",ref:1.5}
+  ];
+  var ALERTS=[[/blizzard warning/i,26],[/ice storm warning/i,26],[/winter storm warning/i,20],[/lake effect snow warning/i,20],[/snow squall warning/i,16],[/freezing rain advisory/i,10],[/winter weather advisory/i,9],[/lake effect snow advisory/i,9]];
+  function clamp(n,a,b){return Math.max(a,Math.min(b,n));}
+  function r1(n){return Math.round(n*10)/10;}
+  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+  function parseDur(d){var m=String(d||"").match(/^P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$/);if(!m)return 0;return ((+m[1]||0)*86400+(+m[2]||0)*3600+(+m[3]||0)*60+(+m[4]||0))*1000;}
+  function sumAmt(values,startMs,endMs){
+    var total=0,found=false;
+    (values||[]).forEach(function(item){
+      var parts=String(item.validTime||"").split("/"),start=Date.parse(parts[0]),dur=parseDur(parts[1]);
+      if(!isFinite(start)||!dur||item.value==null)return;
+      var overlap=Math.max(0,Math.min(start+dur,endMs)-Math.max(start,startMs));
+      if(overlap>0){found=true;total+=Number(item.value)*(overlap/dur);}
+    });
+    return {value:total,found:found};
+  }
+  function extreme(values,startMs,endMs,mode){
+    var result=null;
+    (values||[]).forEach(function(item){
+      var parts=String(item.validTime||"").split("/"),start=Date.parse(parts[0]),dur=parseDur(parts[1]);
+      if(!isFinite(start)||!dur||item.value==null)return;
+      if(start+dur<=startMs||start>=endMs)return;
+      var v=Number(item.value);
+      if(result===null||(mode==="min"?v<result:v>result))result=v;
+    });
+    return result;
+  }
+  function dateKeyInTz(date,tz){
+    return new Intl.DateTimeFormat("en-CA",{timeZone:tz,year:"numeric",month:"2-digit",day:"2-digit"}).format(date);
+  }
+  function addDaysKey(key,n){
+    var p=key.split("-"),d=new Date(Date.UTC(+p[0],+p[1]-1,+p[2]+n));
+    return d.toISOString().slice(0,10);
+  }
+  function weekdayOfKey(key){
+    var p=key.split("-");return new Date(Date.UTC(+p[0],+p[1]-1,+p[2])).getUTCDay();
+  }
+  function labelOfKey(key){
+    var p=key.split("-");
+    return new Date(Date.UTC(+p[0],+p[1]-1,+p[2])).toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric",timeZone:"UTC"});
+  }
+  // Milliseconds of local midnight for dateKey in tz, found by offset iteration.
+  function midnightMs(key,tz){
+    var guess=Date.parse(key+"T00:00:00Z");
+    for(var i=0;i<3;i++){
+      var parts=new Intl.DateTimeFormat("en-US",{timeZone:tz,hour12:false,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit"}).formatToParts(new Date(guess));
+      var o={};parts.forEach(function(x){o[x.type]=x.value;});
+      var asUtc=Date.UTC(+o.year,+o.month-1,+o.day,(+o.hour)%24,+o.minute,+o.second);
+      var target=Date.parse(key+"T00:00:00Z");
+      var diff=target-asUtc;
+      if(diff===0)break;
+      guess+=diff;
+    }
+    return guess;
+  }
+  function windowFor(key,tz){
+    var mid=midnightMs(key,tz);
+    return {start:mid-6*3600000,end:mid+8*3600000,midnight:mid};
+  }
+  function score(city,snowIn,iceIn,minTempF,windMph,alertPts){
+    var s=0;
+    if(snowIn>0){s+=clamp((snowIn/city.ref)*30,2,45);if(snowIn>=city.ref*1.6)s+=7;}
+    if(iceIn>=0.25)s+=22;else if(iceIn>=0.1)s+=14;else if(iceIn>0)s+=7;
+    s+=clamp(alertPts||0,0,30);
+    if(snowIn>0||iceIn>0||alertPts>0){
+      if(minTempF<=0)s+=12;else if(minTempF<=15)s+=7;else if(minTempF<=25)s+=3;
+      else if(minTempF>34&&iceIn===0)s-=8;
+    }
+    if(windMph>=35)s+=8;else if(windMph>=25)s+=4;
+    if(snowIn===0&&iceIn===0&&!alertPts&&minTempF>32)s=Math.min(s,3);
+    return Math.round(clamp(s,0,95));
+  }
+  function fetchJson(url){
+    return fetch(url,{headers:{"Accept":"application/geo+json, application/json"}}).then(function(res){
+      if(!res.ok)throw new Error("Request failed ("+res.status+")");
+      return res.json();
+    });
+  }
+  function alertPointsFor(alerts,win){
+    var pts=0;
+    (alerts||[]).forEach(function(a){
+      var onset=a.onset?Date.parse(a.onset):null,expires=a.expires?Date.parse(a.expires):null;
+      if(onset&&onset>win.end)return;
+      if(expires&&expires<win.start)return;
+      for(var i=0;i<ALERTS.length;i++){if(ALERTS[i][0].test(a.event||"")){pts+=ALERTS[i][1];break;}}
+    });
+    return pts;
+  }
+  function dayData(city,gp,alerts,key,tz){
+    var win=windowFor(key,tz);
+    var snow=sumAmt(gp.snowfallAmount&&gp.snowfallAmount.values,win.start,win.end);
+    var ice=sumAmt(gp.iceAccumulation&&gp.iceAccumulation.values,win.start,win.end);
+    var tempC=extreme(gp.temperature&&gp.temperature.values,win.midnight+5*3600000,win.end,"min");
+    var windKmh=extreme(gp.windSpeed&&gp.windSpeed.values,win.start,win.end,"max");
+    var snowIn=snow.value/25.4,iceIn=ice.value/25.4;
+    var minTempF=tempC==null?null:tempC*9/5+32;
+    var windMph=windKmh==null?null:windKmh*0.621371;
+    var wd=weekdayOfKey(key),weekend=(wd===0||wd===6);
+    return {
+      key:key,win:win,weekend:weekend,found:snow.found,snowIn:snowIn,iceIn:iceIn,
+      minTempF:minTempF,windMph:windMph,
+      score:(snow.found&&!weekend)?score(city,snowIn,iceIn,minTempF==null?32:minTempF,windMph||0,alertPointsFor(alerts,win)):null
+    };
+  }
+  function pillClass(s){return s>=50?"ss-hi":s>=25?"ss-mid":"ss-lo";}
+  function cellHtml(d){
+    if(!d.found)return '<span class="ss-miss">Data unavailable</span>';
+    var sub=[];
+    if(d.minTempF!=null)sub.push("Low "+Math.round(d.minTempF)+"°F");
+    if(d.windMph!=null)sub.push("wind to "+Math.round(d.windMph)+" mph");
+    var subHtml=sub.length?'<br><span class="ss-sub">'+esc(sub.join(" · "))+"</span>":"";
+    if(d.weekend)return r1(d.snowIn)+' in snow<br><span class="ss-sub">Weekend — no regular school day</span>'+subHtml;
+    return '<span class="ss-pill '+pillClass(d.score)+'">'+d.score+'% est.</span><br>'+r1(d.snowIn)+" in overnight snow"+subHtml;
+  }
+  function barsHtml(city,gp,d){
+    var hours=[],max=0.1,i,hourStart,amt;
+    for(i=0;i<14;i++){
+      hourStart=d.win.start+i*3600000;
+      amt=sumAmt(gp.snowfallAmount&&gp.snowfallAmount.values,hourStart,hourStart+3600000);
+      var inches=amt.found?amt.value/25.4:null;
+      if(inches!=null&&inches>max)max=inches;
+      hours.push({label:String((18+i)%24).padStart(2,"0"),inches:inches});
+    }
+    return '<div class="ss-bars" role="img" aria-label="Hourly snowfall from 6 p.m. to 8 a.m. for '+esc(city.name)+'">'+hours.map(function(h){
+      if(h.inches==null)return '<div class="ss-barwrap"><div class="ss-bar ss-bar-miss" style="height:4px" title="'+h.label+':00 Data unavailable"></div><span>'+h.label+"</span></div>";
+      var height=Math.max(4,Math.round((h.inches/max)*90));
+      return '<div class="ss-barwrap"><div class="ss-bar" style="height:'+height+'px" title="'+h.label+":00 "+r1(h.inches)+' in"></div><span>'+h.label+"</span></div>";
+    }).join("")+"</div>";
+  }
+  function cardHtml(city,gp,d){
+    if(!d.found){
+      return '<article class="mini ss-city"><h3>'+esc(city.name)+'</h3><p class="ss-miss">Data unavailable for the next school morning right now. Missing forecast data is never shown as zero snow — check the official National Weather Service forecast or try the calculator above.</p></article>';
+    }
+    var iceNote=d.iceIn>0?r1(d.iceIn)+" in ice accumulation in the window":"No ice accumulation in the window";
+    var tempWind=[];
+    if(d.minTempF!=null)tempWind.push("Morning low (5–8 a.m.): <b>"+Math.round(d.minTempF)+"°F</b>");
+    if(d.windMph!=null)tempWind.push("wind to <b>"+Math.round(d.windMph)+" mph</b>");
+    return '<article class="mini ss-city"><h3>'+esc(city.name)+"</h3>"+
+      '<p class="ss-when">Overnight window: 6 p.m. → 8 a.m. local, school morning of '+esc(labelOfKey(d.key))+"</p>"+
+      '<p class="ss-big">'+d.score+'% <span>estimated closure chance</span></p>'+
+      "<ul><li>Overnight snow (6 p.m.–8 a.m.): <b>"+r1(d.snowIn)+" in</b> vs "+city.ref.toFixed(1)+" in "+esc(city.region.toLowerCase())+" reference</li>"+
+      "<li>"+esc(iceNote)+"</li>"+
+      (tempWind.length?"<li>"+tempWind.join(" · ")+"</li>":"")+"</ul>"+
+      barsHtml(city,gp,d)+
+      '<p class="ss-sub">Hourly snowfall, 18:00–08:00 local. Estimate only — districts decide.</p></article>';
+  }
+  function loadCity(city){
+    return fetchJson("https://api.weather.gov/points/"+city.lat+","+city.lon).then(function(points){
+      var props=points.properties||{};
+      if(!props.forecastGridData)throw new Error("No NWS grid");
+      var tz=props.timeZone||"America/New_York";
+      return Promise.all([
+        fetchJson(props.forecastGridData),
+        fetchJson("https://api.weather.gov/alerts/active?point="+city.lat+","+city.lon).catch(function(){return {features:[]};})
+      ]).then(function(res){
+        var gp=(res[0]&&res[0].properties)||{};
+        var alerts=((res[1]&&res[1].features)||[]).map(function(f){
+          var p=f.properties||{};return {event:p.event,onset:p.onset,expires:p.expires};
+        });
+        var todayKey=dateKeyInTz(new Date(),tz);
+        var days=[];
+        for(var i=1;i<=5;i++)days.push(dayData(city,gp,alerts,addDaysKey(todayKey,i),tz));
+        var nextSchool=null;
+        for(var j=0;j<days.length;j++){if(!days[j].weekend){nextSchool=days[j];break;}}
+        if(!nextSchool)nextSchool=days[0];
+        var updated=gp.updateTime||null;
+        return {city:city,gp:gp,days:days,nextSchool:nextSchool,updated:updated,tz:tz};
+      });
+    }).catch(function(){
+      return {city:city,error:true,days:null,nextSchool:null};
+    });
+  }
+  function render(results){
+    var cardsEl=document.getElementById("ss-city-cards");
+    var tableEl=document.getElementById("ss-city-table");
+    var statusEl=document.getElementById("ss-city-status");
+    if(!cardsEl||!tableEl)return;
+    cardsEl.innerHTML=results.map(function(r){
+      if(r.error)return '<article class="mini ss-city"><h3>'+esc(r.city.name)+'</h3><p class="ss-miss">Data unavailable right now. Missing forecast data is never shown as zero snow — check the official National Weather Service forecast or try the calculator above.</p></article>';
+      return cardHtml(r.city,r.gp,r.nextSchool);
+    }).join("");
+    var headerDays=null;
+    results.forEach(function(r){if(!headerDays&&r.days)headerDays=r.days;});
+    if(headerDays){
+      var thead="<thead><tr><th>City</th>"+headerDays.map(function(d){return "<th>"+esc(labelOfKey(d.key))+"</th>";}).join("")+"</tr></thead>";
+      var tbody="<tbody>"+results.map(function(r){
+        var head="<th>"+esc(r.city.name)+'<br><span class="ss-sub">'+esc(r.city.region)+" · ref "+r.city.ref.toFixed(1)+" in</span></th>";
+        if(r.error||!r.days)return "<tr>"+head+headerDays.map(function(){return '<td><span class="ss-miss">Data unavailable</span></td>';}).join("")+"</tr>";
+        return "<tr>"+head+r.days.map(function(d){return "<td>"+cellHtml(d)+"</td>";}).join("")+"</tr>";
+      }).join("")+"</tbody>";
+      tableEl.innerHTML=thead+tbody;
+    }
+    var stamps=results.filter(function(r){return r.updated;}).map(function(r){return Date.parse(r.updated);}).filter(isFinite);
+    if(statusEl){
+      statusEl.textContent=stamps.length
+        ?"Live National Weather Service grid data, updated "+new Date(Math.max.apply(null,stamps)).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit",timeZoneName:"short"})+". Estimates only — districts decide."
+        :"Live National Weather Service grid data. Estimates only — districts decide.";
+    }
+  }
+  function init(){
+    if(!document.getElementById("ss-city-cards"))return;
+    Promise.all(CITIES.map(loadCity)).then(render).catch(function(){
+      var statusEl=document.getElementById("ss-city-status");
+      if(statusEl)statusEl.textContent="City outlook data is unavailable right now. Use the calculator above for your location.";
+    });
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+})();
+
+</script>
 <script src="assets/calculator.js" defer></script>
 <div id="ss-consent" hidden style="position:fixed;left:0;right:0;bottom:0;z-index:9999;background:#10233f;color:#f8fbff;padding:14px 18px;font-size:14px;line-height:1.5;box-shadow:0 -2px 12px rgba(0,0,0,.25);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;"><div style="max-width:980px;margin:0 auto;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;"><span>We use cookies for analytics and advertising to measure traffic and show ads. The calculator works either way. <a href="privacy/" style="color:#bfdbfe;text-decoration:underline;">Privacy policy</a></span><span><button id="ss-consent-accept" style="background:#2563eb;color:#fff;border:0;border-radius:6px;padding:8px 16px;margin-right:8px;cursor:pointer;font-size:14px;">Accept</button><button id="ss-consent-decline" style="background:transparent;color:#e5e7eb;border:1px solid #94a3b8;border-radius:6px;padding:8px 16px;cursor:pointer;font-size:14px;">Decline</button></span></div></div><script>(function(){var KEY='ss-consent-choice',banner=document.getElementById('ss-consent');function apply(choice){try{localStorage.setItem(KEY,choice);}catch(e){} if(window.gtag){try{gtag('consent','update',{'analytics_storage':choice,'ad_storage':choice,'ad_user_data':choice,'ad_personalization':choice});}catch(e){}} banner.hidden=true;} var saved=null; try{saved=localStorage.getItem(KEY);}catch(e){} if(saved==='granted'||saved==='denied'){ if(window.gtag){try{gtag('consent','update',{'analytics_storage':saved,'ad_storage':saved,'ad_user_data':saved,'ad_personalization':saved});}catch(e){}} } else { banner.hidden=false; } document.getElementById('ss-consent-accept').addEventListener('click',function(){apply('granted');}); document.getElementById('ss-consent-decline').addEventListener('click',function(){apply('denied');});})();</script></body>
 </html>
