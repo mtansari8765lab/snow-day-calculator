@@ -145,7 +145,7 @@
       const noonUtc = new Date(`${dateKey}T12:00:00Z`);
       midnight = noonUtc;
     }
-    return {start:midnight.getTime()-6*3600000, morningStart:midnight.getTime()+3*3600000, end:midnight.getTime()+9*3600000, midnight:midnight.getTime()};
+    return {start:midnight.getTime()-6*3600000, morningStart:midnight.getTime()+3*3600000, end:midnight.getTime()+8*3600000, midnight:midnight.getTime()};
   }
   async function fetchJson(url){
     const res = await fetch(url,{headers:{"Accept":"application/geo+json, application/json"}});
